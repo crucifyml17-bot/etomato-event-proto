@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이토마토 신규가입자 7일 무료체험 프로토타입</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            tomato: {
+              DEFAULT: '#C92A2A',
+              light: '#EA4343',
+              dark: '#A61E1E',
+              soft: '#FFF5F5',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #eef2f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    .animate-modal-pop {
+      animation: modalPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-4 px-3 text-gray-900">
+
+  <!-- 상단 개발자 커뮤니케이션용 컨트롤 바 -->
+  <div class="w-full max-w-[400px] mb-3 bg-white rounded-xl shadow-sm border border-gray-200 p-2.5">
+    <div class="flex items-center justify-between mb-2 px-1">
+      <div class="flex items-center gap-1.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-tomato"></span>
+        <span class="text-xs font-bold text-gray-800">개발자 확인용 화면 전환</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button
+          onclick="copyShareableUrl()"
+          class="text-[11px] font-bold px-2.5 py-1 rounded-md bg-tomato-soft hover:bg-red-100 text-tomato border border-red-200 transition flex items-center gap-1 cursor-pointer"
+          title="평가보고서 제출용 실행 URL을 클립보드에 복사합니다"
+        >
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+          공유 URL 복사
+        </button>
+        <button
+          onclick="resetPrototype()"
+          class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-700 transition flex items-center gap-1 cursor-pointer"
+          title="신청 상태를 초기화하고 첫 화면으로 돌아갑니다"
+        >
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          초기화
+        </button>
+      </div>
+    </div>
+
+    <!-- 2페이지 탭 스위처 -->
+    <div class="grid grid-cols-2 gap-1.5 bg-gray-100 p-1 rounded-lg">
+      <button
+        id="tab-page-1"
+        onclick="switchPage('signup')"
+        class="py-2 px-2 rounded-md text-xs font-bold transition text-center cursor-pointer bg-white text-tomato shadow-sm"
+      >
+        [Page 1] 회원가입 완료 (mreg-01)
+      </button>
+      <button
+        id="tab-page-2"
+        onclick="switchPage('mypage')"
+        class="py-2 px-2 rounded-md text-xs font-bold transition text-center cursor-pointer text-gray-600 hover:text-gray-900"
+      >
+        [Page 2] 마이페이지 (mmypage-01)
+      </button>
+    </div>
+
+    <!-- 현재 상태 요약 배지 -->
+    <div class="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between px-1 text-[11px]">
+      <span class="text-gray-500">이벤트 상태:</span>
+      <span id="status-badge" class="font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
+        미신청 상태 (가입 후 7일 이내)
+      </span>
+    </div>
+  </div>
+
+  <!-- 모바일 디바이스 프레임 (Max-Width 400px) -->
+  <div class="relative w-full max-w-[400px] bg-white rounded-[26px] shadow-xl border border-gray-200 overflow-hidden flex flex-col min-h-[730px]">
+    
+    <!-- ========================================================= -->
+    <!-- PAGE 1: 회원가입 완료 페이지 (mreg-01 - 기획서 5p 기준)     -->
+    <!-- ========================================================= -->
+    <div id="page-signup" class="flex-1 flex flex-col animate-fade-in">
+      <!-- 상단 이토마토 레드 헤더 -->
+      <header class="bg-tomato text-white h-12 px-4 flex items-center justify-between shrink-0">
+        <button onclick="showToast('메인/로그인 화면으로 이동 시뮬레이션')" class="p-1 -ml-1 opacity-95 hover:opacity-100 cursor-pointer" title="닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        <h1 class="text-[16px] font-bold tracking-tight">회원가입</h1>
+        <span class="w-5"></span>
+      </header>
+
+      <!-- 본문 영역 -->
+      <main class="flex-1 px-5 py-6 overflow-y-auto no-scrollbar flex flex-col bg-white">
+        <!-- eTomato 공식 스타일 로고 & 가입 완료 인사 -->
+        <div class="text-center mb-5">
+          <div class="inline-flex items-center justify-center mb-2.5">
+            <!-- eTomato 화살표 로고 SVG -->
+            <svg width="132" height="32" viewBox="0 0 180 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="eTomato">
+              <!-- e 글자 -->
+              <path d="M23 23H9.5C10.2 26.8 13.2 28.8 17.5 28.8C20.5 28.8 22.8 27.8 24.5 26.2L27.5 29.5C24.8 32 21.3 33.4 16.8 33.4C9.2 33.4 4 28.2 4 21.2C4 14.2 9.2 9 16.5 9C23.8 9 28.4 14.1 28.4 20.8C28.4 21.6 28.3 22.4 28.2 23H23ZM9.6 19.2H23.1C22.6 15.6 20.1 13.4 16.5 13.4C12.8 13.4 10.3 15.6 9.6 19.2Z" fill="#C92A2A"/>
+              <!-- 상승 화살표 스우시 -->
+              <path d="M20 35C28 33 34 26 36.5 14L31.5 14L39.5 3L46 14.5L41 14.2C38.5 27.5 30.5 35.5 20 35Z" fill="#C92A2A"/>
+              <!-- Tomato 텍스트 -->
+              <text x="48" y="32" fill="#C92A2A" font-family="'Noto Sans KR', sans-serif" font-weight="800" font-size="27" letter-spacing="-0.8">Tomato</text>
+            </svg>
+          </div>
+          <h2 class="text-[20px] font-bold text-gray-900 mb-2 tracking-tight">회원가입이 완료되었습니다!</h2>
+          <p class="text-[13px] text-gray-600 leading-relaxed">
+            이토마토 회원이 되신걸 환영합니다.<br />
+            대한민국 최고의 전문가와 함께하세요!
+          </p>
+        </div>
+
+        <hr class="border-gray-200 mb-5" />
+
+        <!-- 신규 가입 특별 이벤트 영역 -->
+        <section aria-label="신규 가입 특별 이벤트" class="flex-1 flex flex-col">
+          <h3 class="text-[18px] font-bold text-gray-900 text-center mb-3">신규 가입 특별 이벤트</h3>
+          <ul class="text-[12.5px] text-gray-700 space-y-1 mb-3 pl-1">
+            <li class="flex items-start gap-1.5">
+              <span class="text-gray-500">•</span>
+              <span>신규 가입 회원 대상 7일 무료 체험 이벤트 진행중!</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="text-gray-500">•</span>
+              <span>이토마토 전문가의 생방송 서비스를 무료로 체험해보세요</span>
+            </li>
+          </ul>
+
+          <!-- 전문가 선택 캐러셀 컴포넌트 -->
+          <div id="signup-carousel-container"></div>
+
+          <!-- 액션 버튼 영역 -->
+          <div class="mt-4 space-y-2.5">
+            <button
+              id="signup-apply-btn"
+              onclick="openConfirmModal()"
+              class="w-full py-3.5 px-4 rounded-xl bg-tomato-light hover:bg-tomato active:scale-[0.99] text-white font-bold text-[15px] shadow-sm transition cursor-pointer"
+            >
+              강종태 전문가 7일 무료체험 신청하기
+            </button>
+
+            <button
+              onclick="handleSignupFinish()"
+              class="w-full py-3.5 px-4 rounded-xl bg-[#9E9E9E] hover:bg-gray-500 active:scale-[0.99] text-white font-bold text-[15px] transition cursor-pointer"
+            >
+              회원가입 완료하기
+            </button>
+          </div>
+
+          <!-- 하단 유의사항 안내 (기획서 5p 원문) -->
+          <ul class="mt-4 space-y-1 text-[11px] text-tomato-light leading-snug font-medium">
+            <li class="flex items-start gap-1">
+              <span>•</span>
+              <span>‘회원가입 완료하기’버튼 클릭 시 로그인 페이지로 이동합니다.</span>
+            </li>
+            <li class="flex items-start gap-1">
+              <span>•</span>
+              <span>신규 가입 이벤트는 이토마토 신규 가입 회원 대상으로 진행되며, 최초 가입 후 7일까지 신청 가능 합니다.</span>
+            </li>
+            <li class="flex items-start gap-1">
+              <span>•</span>
+              <span>신청 내역은 마이페이지에서 확인 가능합니다.</span>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 2: 마이페이지 (mmypage-01 - 기획서 8p 기준)            -->
+    <!-- ========================================================= -->
+    <div id="page-mypage" class="hidden flex-1 flex-col animate-fade-in">
+      <!-- 상단 이토마토 레드 헤더 -->
+      <header class="bg-tomato text-white h-12 px-4 flex items-center justify-between shrink-0">
+        <button onclick="switchPage('signup')" class="p-1 -ml-1 opacity-95 hover:opacity-100 cursor-pointer" title="회원가입 완료 화면으로">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        <h1 class="text-[16px] font-bold tracking-tight">마이페이지</h1>
+        <span class="w-5"></span>
+      </header>
+
+      <!-- 본문 영역 -->
+      <main class="flex-1 px-4 py-5 overflow-y-auto no-scrollbar space-y-5 bg-white">
+        <!-- 회원 프로필 요약 -->
+        <div class="flex items-center justify-between pb-4 border-b border-gray-200">
+          <div>
+            <p class="text-[15px] font-bold text-gray-900">
+              <span class="text-tomato-light">투자귀재</span> 님, 안녕하세요!
+            </p>
+            <p class="text-[12px] text-gray-600 mt-0.5">etoOneID12343@tomato.com</p>
+            <p class="text-[12px] text-gray-600">01000000000</p>
+          </div>
+          <button
+            onclick="showToast('로그아웃 처리 시뮬레이션')"
+            class="text-[12px] font-bold text-white bg-tomato-light hover:bg-tomato px-3.5 py-2 rounded-lg transition cursor-pointer"
+          >
+            로그아웃
+          </button>
+        </div>
+
+        <!-- 내 가상화폐 현황 (기획서 8p 구성) -->
+        <section class="pb-4 border-b border-gray-200">
+          <h2 class="text-[13px] font-bold text-gray-900 mb-3">내 가상화폐 현황</h2>
+          <div class="grid grid-cols-3 text-center divide-x divide-gray-200">
+            <div class="px-1">
+              <div class="flex items-center justify-center gap-1 text-[11.5px] font-semibold text-gray-700 mb-1.5">
+                <span class="w-4 h-4 rounded-full bg-sky-500 text-white text-[9px] font-bold inline-flex items-center justify-center">T</span>
+                <span>통통코인</span>
+              </div>
+              <p class="text-[12px] text-gray-400 font-medium">325.18156</p>
+            </div>
+            <div class="px-1">
+              <div class="flex items-center justify-center gap-1 text-[11.5px] font-semibold text-gray-700 mb-1.5">
+                <span class="w-4 h-4 rounded-full bg-teal-500 text-white text-[9px] font-bold inline-flex items-center justify-center">M</span>
+                <span>통통머니</span>
+              </div>
+              <p class="text-[12px] text-gray-400 font-medium">0</p>
+            </div>
+            <div class="px-1">
+              <div class="flex items-center justify-center gap-1 text-[11.5px] font-semibold text-gray-700 mb-1.5">
+                <span class="w-4 h-4 rounded-full bg-purple-700 text-white text-[9px] font-bold inline-flex items-center justify-center">G</span>
+                <span>통통마일</span>
+              </div>
+              <p class="text-[12px] text-gray-400 font-medium">30.00000</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 현재 이용중인 서비스 섹션 -->
+        <section>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-[13.5px] font-bold text-gray-900">현재 이용중인 서비스</h2>
+            <span id="mypage-service-tag" class="hidden text-[10.5px] font-bold text-tomato bg-tomato-soft px-2 py-0.5 rounded">
+              무료체험 적용됨
+            </span>
+          </div>
+
+          <div class="border-t border-b border-gray-200">
+            <!-- 테이블 헤더 -->
+            <div class="grid grid-cols-2 py-2 px-2 bg-gray-50 text-[12px] font-semibold text-gray-700 text-center border-b border-gray-200">
+              <div>서비스명</div>
+              <div>이용기간</div>
+            </div>
+
+            <!-- 상태 A: 이벤트 미신청 시 -->
+            <div id="mypage-service-empty" class="py-6 text-center text-[12.5px] text-gray-600">
+              이용중인 서비스가 없습니다.
+            </div>
+
+            <!-- 상태 B: 이벤트 신청 완료 시 -->
+            <div id="mypage-service-active" class="hidden grid grid-cols-2 py-3.5 px-2 text-[12px] text-center items-center bg-white">
+              <div id="mypage-applied-expert" class="font-bold text-gray-900 break-keep">
+                신규 회원 특별이벤트 (강종태전문가)
+              </div>
+              <div id="mypage-applied-period" class="text-gray-700 font-medium">
+                2026.12.03 ~ 2026.12.09
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- [미신청자 전용] 신규 회원 특별 이벤트 영역 (신청 완료 시 비노출 처리) -->
+        <section id="mypage-event-section" class="pt-3 border-t border-gray-200">
+          <h3 class="text-[15px] font-bold text-gray-900 mb-1.5">신규 회원 특별 이벤트</h3>
+          <ul class="text-[12px] text-gray-700 space-y-1 mb-3">
+            <li class="flex items-start gap-1.5">
+              <span class="text-gray-500">•</span>
+              <span>신규 가입 회원 대상 7일 무료 체험 이벤트 진행중!</span>
+            </li>
+            <li class="flex items-start gap-1.5">
+              <span class="text-gray-500">•</span>
+              <span>이토마토 전문가의 생방송 서비스를 무료로 체험해보세요</span>
+            </li>
+          </ul>
+
+          <!-- 전문가 선택 캐러셀 컴포넌트 (마이페이지용) -->
+          <div id="mypage-carousel-container"></div>
+
+          <button
+            id="mypage-apply-btn"
+            onclick="openConfirmModal()"
+            class="mt-3.5 w-full py-3.5 px-4 rounded-xl bg-tomato-light hover:bg-tomato active:scale-[0.99] text-white font-bold text-[15px] shadow-sm transition cursor-pointer"
+          >
+            강종태 전문가 7일 무료체험 신청하기
+          </button>
+
+          <ul class="mt-3 space-y-1 text-[11px] text-tomato-light leading-snug font-medium">
+            <li class="flex items-start gap-1">
+              <span>•</span>
+              <span>본 이벤트는 이토마토 신규 가입 회원대상으로 진행 되며, 최초 가입 후 7일까지 신청 가능 합니다.</span>
+            </li>
+            <li class="flex items-start gap-1">
+              <span>•</span>
+              <span>신청 내역은 마이페이지에서 확인 가능합니다.</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- 현재 구독중인 서비스 (기획서 8p 구성) -->
+        <section class="pt-2 border-t border-gray-200">
+          <h3 class="text-[13.5px] font-bold text-gray-900 mb-2">현재 구독중인 서비스</h3>
+          <div class="border-t border-b border-gray-200">
+            <div class="grid grid-cols-3 py-2 bg-gray-50 text-[11.5px] font-semibold text-gray-700 text-center border-b border-gray-200">
+              <div>서비스명</div>
+              <div>결제방식</div>
+              <div>결제일</div>
+            </div>
+            <div class="py-5 text-center text-[12px] text-gray-600">
+              이용중인 서비스가 없습니다.
+            </div>
+          </div>
+        </section>
+
+        <!-- TTCO 할인 혜택 서비스 (기획서 8p 구성) -->
+        <section class="pt-2 border-t border-gray-200 pb-2">
+          <h3 class="text-[13.5px] font-bold text-gray-900 mb-2.5">TTCO 할인 혜택 서비스</h3>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between p-2.5 border border-gray-200 rounded-lg bg-white">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded bg-red-50 border border-red-100 text-tomato text-[9px] font-extrabold flex items-center justify-center">티켓통</span>
+                <div>
+                  <p class="text-[12px] font-bold text-gray-800">티켓통 70% 할인</p>
+                  <p class="text-[10px] text-gray-400">클래식 음악 정기 구독 서비스</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-white bg-tomato px-2.5 py-1.5 rounded">바로가기</span>
+            </div>
+
+            <div class="flex items-center justify-between p-2.5 border border-gray-200 rounded-lg bg-white">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded bg-rose-50 border border-rose-100 text-tomato text-[9px] font-extrabold flex items-center justify-center">합격통</span>
+                <div>
+                  <p class="text-[12px] font-bold text-gray-800">합격통 70% 할인</p>
+                  <p class="text-[10px] text-gray-400">금융자격증 교육기관</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-white bg-tomato px-2.5 py-1.5 rounded">바로가기</span>
+            </div>
+
+            <div class="flex items-center justify-between p-2.5 border border-gray-200 rounded-lg bg-white">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center">통통몰</span>
+                <div>
+                  <p class="text-[12px] font-bold text-gray-800">통통몰 30% 할인</p>
+                  <p class="text-[10px] text-gray-400">실용적인 쇼핑몰</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold text-white bg-tomato px-2.5 py-1.5 rounded">바로가기</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- POPUP 1: 무료체험 신청 확인 모달 (기획서 3p, 5p, 8p 원문)    -->
+    <!-- ========================================================= -->
+    <div id="modal-confirm" class="hidden absolute inset-0 z-40 bg-black/50 flex items-center justify-center p-5">
+      <div class="bg-white w-full rounded-2xl p-6 shadow-2xl text-center animate-modal-pop">
+        <p id="confirm-expert-name" class="text-[19px] font-bold text-gray-900">
+          강종태 전문가
+        </p>
+        <p class="text-[18px] font-medium text-gray-800 mt-1">
+          7일 무료체험을 신청하시겠습니까?
+        </p>
+        <p class="text-[12.5px] font-medium text-tomato-light mt-3 mb-5">
+          ※ 무료체험 신청 후 전문가 변경이 불가합니다.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            onclick="closeConfirmModal()"
+            class="py-3.5 px-3 rounded-xl bg-[#9E9E9E] hover:bg-gray-500 text-white font-bold text-[14px] transition cursor-pointer"
+          >
+            전문가 다시 선택
+          </button>
+          <button
+            onclick="completeApplication()"
+            class="py-3.5 px-3 rounded-xl bg-tomato-light hover:bg-tomato text-white font-bold text-[14px] transition cursor-pointer"
+          >
+            해당 전문가로 신청
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- POPUP 2: 무료체험 신청 완료 안내 모달 (기획서 3p, 5p, 8p)    -->
+    <!-- ========================================================= -->
+    <div id="modal-complete" class="hidden absolute inset-0 z-50 bg-black/50 flex items-center justify-center p-5">
+      <div class="bg-white w-full rounded-2xl p-6 shadow-2xl text-center animate-modal-pop">
+        <p class="text-[18px] font-medium text-gray-800 leading-snug">
+          <strong id="complete-expert-name" class="font-bold text-gray-900">강종태 전문가</strong> 7일 무료체험<br />
+          신청이 완료되었습니다.
+        </p>
+        <p id="complete-period-text" class="text-[13px] font-medium text-gray-800 mt-3 mb-5">
+          이용기간 : 2026.12.03 ~ 2026.12.09
+        </p>
+        <button
+          onclick="confirmAndCloseCompleteModal()"
+          class="w-full py-3.5 px-4 rounded-xl bg-tomato-light hover:bg-tomato text-white font-bold text-[15px] transition cursor-pointer"
+        >
+          확인
+        </button>
+      </div>
+    </div>
+
+    <!-- 안내 토스트 메시지 -->
+    <div id="toast-box" class="hidden absolute bottom-5 left-1/2 -translate-x-1/2 z-50 bg-gray-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+    </div>
+
+  </div>
+
+  <!-- 하단 개발자 커뮤니케이션 핵심 정책 요약 (접이식) -->
+  <details class="w-full max-w-[400px] mt-3 bg-white rounded-xl shadow-sm border border-gray-200 text-xs text-gray-600">
+    <summary class="px-3.5 py-2.5 font-bold text-gray-800 cursor-pointer select-none flex items-center justify-between">
+      <span>📋 개발자 확인용 핵심 정책 요약 (기획서 V0.2 기준)</span>
+      <span class="text-[11px] font-normal text-gray-400">펼치기</span>
+    </summary>
+    <div class="px-3.5 pb-3 pt-1.5 border-t border-gray-100 space-y-1.5 text-[11px] leading-relaxed">
+      <p><strong class="text-gray-800">1. 전문가 노출 순서 (어드민 연동):</strong> 기본 중앙(1순위) 강종태, 우측(2순위) 이관욱, 좌측(3순위) 한선호.</p>
+      <p><strong class="text-gray-800">2. 노출 조건 (7일):</strong> 회원가입 시 미신청자는 가입일 기준 7일간 마이페이지에 이벤트 영역 노출 (7일 경과 또는 신청 완료 시 비노출).</p>
+      <p><strong class="text-gray-800">3. 중복/변경 불가:</strong> 신규 가입자 1인 1회 한정, 신청 완료 후 전문가 변경 불가.</p>
+      <p><strong class="text-gray-800">4. 이용기간 산정:</strong> 신청 당일 포함 7일 (<code class="bg-gray-100 px-1 rounded">신청일 ~ 신청일+6일</code>).</p>
+    </div>
+  </details>
+
+  <script>
+    // =========================================================
+    // 1. 실사 스타일 한국인 금융 전문가 초상 캔버스 생성기
+    //    (PPT 기획서 속 강종태, 이관욱, 한선호 전문가 외형 재현)
+    // =========================================================
+    function generatePhotorealisticPortrait(type) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 240;
+      canvas.height = 280;
+      const ctx = canvas.getContext('2d');
+
+      // 순백색 스튜디오 배경 (PPT 기획서 프로필 사진 배경)
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 240, 280);
+
+      // 공통 피부 톤 그라데이션 (입체적인 조명)
+      const skinGrad = ctx.createRadialGradient(114, 112, 12, 120, 122, 62);
+      skinGrad.addColorStop(0, '#F7D3BA');
+      skinGrad.addColorStop(0.65, '#E9B99A');
+      skinGrad.addColorStop(1, '#D39C7B');
+
+      // 목 & 목 그림자
+      const neckGrad = ctx.createLinearGradient(0, 155, 0, 205);
+      neckGrad.addColorStop(0, '#C99170');
+      neckGrad.addColorStop(0.4, '#E2B193');
+      neckGrad.addColorStop(1, '#D6A182');
+      ctx.fillStyle = neckGrad;
+      ctx.beginPath();
+      ctx.moveTo(96, 155);
+      ctx.lineTo(144, 155);
+      ctx.lineTo(150, 210);
+      ctx.lineTo(90, 210);
+      ctx.closePath();
+      ctx.fill();
+
+      // 턱 아래 자연스러운 그림자
+      ctx.fillStyle = 'rgba(130, 75, 45, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(120, 166, 26, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 정장 어깨 & 상체 실루엣
+      const suitGrad = ctx.createLinearGradient(30, 185, 210, 280);
+      if (type === 'kang') {
+        // 강종태: 짙은 남색/차콜 정장
+        suitGrad.addColorStop(0, '#2C313A');
+        suitGrad.addColorStop(0.5, '#1F232B');
+        suitGrad.addColorStop(1, '#14171D');
+      } else if (type === 'lee') {
+        // 이관욱: 짙은 블랙/네이비 정장
+        suitGrad.addColorStop(0, '#252932');
+        suitGrad.addColorStop(0.5, '#181B22');
+        suitGrad.addColorStop(1, '#101217');
+      } else {
+        // 한선호: 다크 그레이/차콜 정장
+        suitGrad.addColorStop(0, '#333842');
+        suitGrad.addColorStop(0.5, '#22262E');
+        suitGrad.addColorStop(1, '#16191F');
+      }
+
+      ctx.fillStyle = suitGrad;
+      ctx.beginPath();
+      ctx.moveTo(18, 280);
+      ctx.quadraticCurveTo(22, 208, 72, 194);
+      ctx.lineTo(96, 186);
+      ctx.lineTo(144, 186);
+      ctx.lineTo(168, 194);
+      ctx.quadraticCurveTo(218, 208, 222, 280);
+      ctx.closePath();
+      ctx.fill();
+
+      // 흰색 드레스 셔츠 V존
+      const shirtGrad = ctx.createLinearGradient(95, 185, 145, 275);
+      shirtGrad.addColorStop(0, '#F8FAFC');
+      shirtGrad.addColorStop(0.6, '#FFFFFF');
+      shirtGrad.addColorStop(1, '#E2E8F0');
+      ctx.fillStyle = shirtGrad;
+      ctx.beginPath();
+      ctx.moveTo(95, 186);
+      ctx.lineTo(120, 268);
+      ctx.lineTo(145, 186);
+      ctx.closePath();
+      ctx.fill();
+
+      // 셔츠 칼라 (좌/우)
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1;
+      // 왼쪽 칼라
+      ctx.beginPath();
+      ctx.moveTo(95, 186);
+      ctx.lineTo(116, 206);
+      ctx.lineTo(103, 222);
+      ctx.lineTo(90, 196);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // 오른쪽 칼라
+      ctx.beginPath();
+      ctx.moveTo(145, 186);
+      ctx.lineTo(124, 206);
+      ctx.lineTo(137, 222);
+      ctx.lineTo(150, 196);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 넥타이 (전문가별 실제 색상 반영)
+      const tieGrad = ctx.createLinearGradient(112, 200, 128, 275);
+      if (type === 'kang') {
+        // 강종태: 은은한 분홍/코랄 레드 넥타이
+        tieGrad.addColorStop(0, '#E07A7A');
+        tieGrad.addColorStop(0.5, '#C85A5A');
+        tieGrad.addColorStop(1, '#9E3E3E');
+      } else if (type === 'lee') {
+        // 이관욱: 짙은 버건디/와인 넥타이
+        tieGrad.addColorStop(0, '#881337');
+        tieGrad.addColorStop(0.5, '#6B0F2B');
+        tieGrad.addColorStop(1, '#4C0519');
+      } else {
+        // 한선호: 다크 네이비/실버 패턴 넥타이
+        tieGrad.addColorStop(0, '#334155');
+        tieGrad.addColorStop(0.5, '#1E293B');
+        tieGrad.addColorStop(1, '#0F172A');
+      }
+      ctx.fillStyle = tieGrad;
+      // 넥타이 매듭
+      ctx.beginPath();
+      ctx.moveTo(114, 203);
+      ctx.lineTo(126, 203);
+      ctx.lineTo(124, 214);
+      ctx.lineTo(116, 214);
+      ctx.closePath();
+      ctx.fill();
+      // 넥타이 몸통
+      ctx.beginPath();
+      ctx.moveTo(116, 214);
+      ctx.lineTo(124, 214);
+      ctx.lineTo(128, 265);
+      ctx.lineTo(120, 275);
+      ctx.lineTo(112, 265);
+      ctx.closePath();
+      ctx.fill();
+
+      // 자켓 라펠 (깃) 디테일
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(91, 189);
+      ctx.lineTo(80, 224);
+      ctx.lineTo(94, 232);
+      ctx.lineTo(118, 278);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(149, 189);
+      ctx.lineTo(160, 224);
+      ctx.lineTo(146, 232);
+      ctx.lineTo(122, 278);
+      ctx.stroke();
+
+      // 귀 (좌/우)
+      ctx.fillStyle = '#E2B193';
+      ctx.beginPath();
+      ctx.ellipse(76, 118, 6.5, 13, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(164, 118, 6.5, 13, 0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 얼굴 윤곽 (한국인 중년 남성 계란형/각진 턱선)
+      ctx.fillStyle = skinGrad;
+      ctx.beginPath();
+      ctx.moveTo(78, 96);
+      ctx.bezierCurveTo(76, 132, 86, 158, 120, 164);
+      ctx.bezierCurveTo(154, 158, 164, 132, 162, 96);
+      ctx.bezierCurveTo(162, 62, 144, 50, 120, 50);
+      ctx.bezierCurveTo(96, 50, 78, 62, 78, 96);
+      ctx.closePath();
+      ctx.fill();
+
+      // 볼 & 광대 은은한 혈색 및 입체 음영
+      const cheekLeft = ctx.createRadialGradient(97, 124, 2, 97, 124, 18);
+      cheekLeft.addColorStop(0, 'rgba(218, 130, 110, 0.22)');
+      cheekLeft.addColorStop(1, 'rgba(218, 130, 110, 0)');
+      ctx.fillStyle = cheekLeft;
+      ctx.fillRect(78, 105, 40, 40);
+
+      const cheekRight = ctx.createRadialGradient(143, 124, 2, 143, 124, 18);
+      cheekRight.addColorStop(0, 'rgba(218, 130, 110, 0.22)');
+      cheekRight.addColorStop(1, 'rgba(218, 130, 110, 0)');
+      ctx.fillStyle = cheekRight;
+      ctx.fillRect(122, 105, 40, 40);
+
+      // 헤어스타일 (전문가별 실제 헤어 묘사)
+      const hairGrad = ctx.createLinearGradient(80, 40, 160, 105);
+      hairGrad.addColorStop(0, '#2B2D33');
+      hairGrad.addColorStop(0.5, '#191A1F');
+      hairGrad.addColorStop(1, '#111215');
+      ctx.fillStyle = hairGrad;
+
+      if (type === 'kang') {
+        // 강종태: 단정한 7:3 가르마 머리 + 살짝 새치 하이라이트
+        ctx.beginPath();
+        ctx.moveTo(76, 104);
+        ctx.bezierCurveTo(73, 66, 90, 43, 122, 43);
+        ctx.bezierCurveTo(152, 43, 167, 65, 164, 104);
+        ctx.lineTo(160, 88);
+        ctx.bezierCurveTo(155, 68, 138, 63, 106, 65);
+        ctx.bezierCurveTo(92, 66, 84, 74, 80, 90);
+        ctx.closePath();
+        ctx.fill();
+        // 옆머리 새치 텍스처
+        ctx.strokeStyle = 'rgba(200, 205, 215, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(78, 94);
+        ctx.lineTo(80, 106);
+        ctx.moveTo(162, 94);
+        ctx.lineTo(160, 106);
+        ctx.stroke();
+      } else if (type === 'lee') {
+        // 이관욱: 짧고 깔끔하게 올린 스포츠/리젠트 헤어
+        ctx.beginPath();
+        ctx.moveTo(77, 102);
+        ctx.bezierCurveTo(75, 62, 92, 41, 120, 41);
+        ctx.bezierCurveTo(148, 41, 165, 62, 163, 102);
+        ctx.lineTo(159, 84);
+        ctx.bezierCurveTo(153, 64, 138, 60, 120, 60);
+        ctx.bezierCurveTo(102, 60, 87, 64, 81, 84);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // 한선호: 볼륨감 있는 단정한 검은 머리
+        ctx.beginPath();
+        ctx.moveTo(75, 105);
+        ctx.bezierCurveTo(72, 60, 90, 40, 120, 40);
+        ctx.bezierCurveTo(150, 40, 168, 60, 165, 105);
+        ctx.lineTo(160, 86);
+        ctx.bezierCurveTo(152, 67, 134, 65, 114, 67);
+        ctx.bezierCurveTo(96, 68, 84, 73, 80, 88);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 눈썹 (자연스러운 한국인 남성 눈썹)
+      ctx.strokeStyle = '#262322';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(91, 98);
+      ctx.quadraticCurveTo(101, 94.5, 111, 97.5);
+      ctx.moveTo(129, 97.5);
+      ctx.quadraticCurveTo(139, 94.5, 149, 98);
+      ctx.stroke();
+
+      // 눈 (흰자, 홍채, 동공, 쌍꺼풀/눈매 음영)
+      const drawEye = (cx, cy) => {
+        // 눈두덩이 음영
+        ctx.strokeStyle = 'rgba(130, 85, 60, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, cy - 3);
+        ctx.quadraticCurveTo(cx, cy - 6.5, cx + 10, cy - 3);
+        ctx.stroke();
+
+        // 흰자
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 8.5, 4.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 짙은 갈색 홍채
+        ctx.fillStyle = '#2B1D16';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 동공
+        ctx.fillStyle = '#09090B';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 눈동자 캐치라이트 (생기)
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(cx - 1.2, cy - 1.2, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 속눈썹 라인
+        ctx.strokeStyle = '#1F1A17';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx - 9, cy);
+        ctx.quadraticCurveTo(cx, cy - 5, cx + 9, cy);
+        ctx.stroke();
+      };
+      drawEye(101, 107);
+      drawEye(139, 107);
+
+      // 코 (콧대 하이라이트 & 콧방울 그림자)
+      ctx.strokeStyle = 'rgba(255, 245, 235, 0.45)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(120, 106);
+      ctx.lineTo(120, 126);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(155, 100, 72, 0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(112, 128);
+      ctx.quadraticCurveTo(120, 132, 128, 128);
+      ctx.stroke();
+
+      // 팔자주름 (중년 남성 자연스러운 표정선)
+      ctx.strokeStyle = 'rgba(165, 110, 82, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(106, 126);
+      ctx.quadraticCurveTo(99, 135, 100, 144);
+      ctx.moveTo(134, 126);
+      ctx.quadraticCurveTo(141, 135, 140, 144);
+      ctx.stroke();
+
+      // 입술 & 온화한 미소
+      ctx.fillStyle = '#C97B6B';
+      ctx.beginPath();
+      ctx.moveTo(107, 143);
+      ctx.quadraticCurveTo(120, 140, 133, 143);
+      ctx.quadraticCurveTo(120, 150, 107, 143);
+      ctx.fill();
+
+      ctx.strokeStyle = '#8F4A3E';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(106, 142.5);
+      ctx.quadraticCurveTo(120, 145.5, 134, 142.5);
+      ctx.stroke();
+
+      // 안경 착용 여부 (강종태: 얇은 금속/반무테, 한선호: 세련된 검정 뿔테, 이관욱: 없음)
+      if (type === 'kang') {
+        ctx.strokeStyle = 'rgba(75, 85, 99, 0.85)';
+        ctx.lineWidth = 1.6;
+        // 좌/우 렌즈 프레임
+        ctx.strokeRect(88, 100, 25, 14);
+        ctx.strokeRect(127, 100, 25, 14);
+        // 브릿지 & 다리
+        ctx.beginPath();
+        ctx.moveTo(113, 105);
+        ctx.lineTo(127, 105);
+        ctx.moveTo(88, 105);
+        ctx.lineTo(79, 107);
+        ctx.moveTo(152, 105);
+        ctx.lineTo(161, 107);
+        ctx.stroke();
+        // 렌즈 은은한 반사광
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillRect(89, 101, 23, 12);
+        ctx.fillRect(128, 101, 23, 12);
+      } else if (type === 'han') {
+        ctx.strokeStyle = '#18181B';
+        ctx.lineWidth = 2.6;
+        ctx.lineJoin = 'round';
+        // 둥근 사각 뿔테 프레임
+        ctx.beginPath();
+        ctx.roundRect(87, 99, 27, 16, 4);
+        ctx.roundRect(126, 99, 27, 16, 4);
+        ctx.stroke();
+        // 브릿지 & 다리
+        ctx.beginPath();
+        ctx.moveTo(114, 105);
+        ctx.lineTo(126, 105);
+        ctx.moveTo(87, 105);
+        ctx.lineTo(78, 107);
+        ctx.moveTo(153, 105);
+        ctx.lineTo(162, 107);
+        ctx.stroke();
+        // 렌즈 은은한 반사광
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.fillRect(89, 101, 23, 12);
+        ctx.fillRect(128, 101, 23, 12);
+      }
+
+      return canvas.toDataURL('image/png');
+    }
+
+    // =========================================================
+    // 2. 기획서 기반 전문가 데이터 정의 (1순위 강종태, 2순위 이관욱, 3순위 한선호)
+    // =========================================================
+    const EXPERTS = [
+      {
+        id: 225,
+        key: 'kang',
+        name: '강종태 전문가',
+        shortName: '강종태',
+        bullets: [
+          '대우·미래에셋증권 23년 정통 증권맨',
+          '시장의 트렌드는 돈의 길목에서 태어난다',
+          '시장 트렌드 분석 및 핵심 섹터 압축',
+        ],
+        photoUrl: '',
+      },
+      {
+        id: 226,
+        key: 'lee',
+        name: '이관욱 전문가',
+        shortName: '이관욱',
+        bullets: [
+          '90% 승률로 수익을 내는 확실한 승부',
+          '장중 강력한 모멘텀을 가진 주도주 매일 단타 매매',
+          '선취 매수 및 종가 배팅으로 수익 증진',
+        ],
+        photoUrl: '',
+      },
+      {
+        id: 746,
+        key: 'han',
+        name: '한선호 전문가',
+        shortName: '한선호',
+        bullets: [
+          '시장 주도 섹터 및 대장주 중심의 집중 매매 전략',
+          '수급·거래량·이슈를 기반으로 한 선제적 대응',
+          '단기 모멘텀과 중기 추세를 동시에 고려한 포지션 운영',
+        ],
+        photoUrl: '',
+      },
+    ];
+
+    // =========================================================
+    // 3. 프로토타입 전역 상태 관리
+    // =========================================================
+    const state = {
+      currentPage: 'signup', // 'signup' | 'mypage'
+      selectedIndex: 0,      // 기본 0: 강종태 전문가 (중앙)
+      isApplied: false,      // 무료체험 신청 완료 여부
+      appliedExpert: null,   // 신청 완료된 전문가 객체
+      periodText: '',        // 이용기간 문자열 (YYYY.MM.DD ~ YYYY.MM.DD)
+    };
+
+    // 오늘 날짜 기준 7일 이용기간 포맷팅 함수 (오늘 ~ 오늘 + 6일)
+    function getFormattedTrialPeriod() {
+      const format = (date) => {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}.${m}.${d}`;
+      };
+      const start = new Date();
+      const end = new Date();
+      end.setDate(start.getDate() + 6);
+      return `${format(start)} ~ ${format(end)}`;
+    }
+
+    // =========================================================
+    // 4. 전문가 캐러셀 UI 렌더링 (PPT 5p, 8p 원형 크롭 실사 레이아웃)
+    // =========================================================
+    function buildCarouselHTML() {
+      const total = EXPERTS.length;
+      // 기획서 5p 배치: 좌측 한선호(2), 중앙 강종태(0), 우측 이관욱(1)
+      const prevIdx = (state.selectedIndex - 1 + total) % total;
+      const currIdx = state.selectedIndex;
+      const nextIdx = (state.selectedIndex + 1) % total;
+
+      const prevExp = EXPERTS[prevIdx];
+      const currExp = EXPERTS[currIdx];
+      const nextExp = EXPERTS[nextIdx];
+
+      return `
+        <div class="select-none">
+          <!-- 상단 3인 실사 프로필 사진 & 좌우 화살표 -->
+          <div class="flex items-center justify-between px-1 py-1.5">
+            <!-- 좌측 전문가 (작게 표시) -->
+            <button
+              type="button"
+              onclick="changeExpert(-1)"
+              class="flex flex-col items-center opacity-70 hover:opacity-100 transition cursor-pointer"
+              title="${prevExp.name} 선택"
+            >
+              <div class="w-[62px] h-[62px] rounded-full bg-white border border-gray-200 shadow-sm overflow-hidden">
+                <img src="${prevExp.photoUrl}" alt="${prevExp.name}" class="w-full h-full object-cover object-top" />
+              </div>
+            </button>
+
+            <!-- 왼쪽 화살표 (<) -->
+            <button
+              type="button"
+              onclick="changeExpert(-1)"
+              class="p-1.5 text-gray-300 hover:text-gray-600 active:scale-90 transition cursor-pointer"
+              aria-label="이전 전문가"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+
+            <!-- 현재 활성화된 전문가 (중앙 크게 강조) -->
+            <div class="flex flex-col items-center">
+              <div class="w-[96px] h-[96px] rounded-full bg-white border-2 border-gray-200 shadow-md overflow-hidden">
+                <img src="${currExp.photoUrl}" alt="${currExp.name}" class="w-full h-full object-cover object-top" />
+              </div>
+            </div>
+
+            <!-- 오른쪽 화살표 (>) -->
+            <button
+              type="button"
+              onclick="changeExpert(1)"
+              class="p-1.5 text-gray-300 hover:text-gray-600 active:scale-90 transition cursor-pointer"
+              aria-label="다음 전문가"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+
+            <!-- 우측 전문가 (작게 표시) -->
+            <button
+              type="button"
+              onclick="changeExpert(1)"
+              class="flex flex-col items-center opacity-70 hover:opacity-100 transition cursor-pointer"
+              title="${nextExp.name} 선택"
+            >
+              <div class="w-[62px] h-[62px] rounded-full bg-white border border-gray-200 shadow-sm overflow-hidden">
+                <img src="${nextExp.photoUrl}" alt="${nextExp.name}" class="w-full h-full object-cover object-top" />
+              </div>
+            </button>
+          </div>
+
+          <!-- 선택된 전문가 회색 설명 박스 (기획서 5p, 8p #DCDCDC 박스) -->
+          <div class="mt-2 bg-[#DCDCDC] rounded-xl py-3.5 px-4 text-center">
+            <h4 class="text-[15px] font-bold text-gray-900 mb-1.5">${currExp.name}</h4>
+            <ul class="text-[12px] text-gray-700 space-y-0.5 text-left inline-block max-w-full">
+              ${currExp.bullets.map(b => `<li class="leading-snug">- ${b}</li>`).join('')}
+            </ul>
+          </div>
+
+          <!-- 하단 페이지네이션 인디케이터 점 (활성 슬라이드 빨간 긴 알약 형태) -->
+          <div class="flex items-center justify-center gap-2 mt-3">
+            ${[2, 0, 1].map((expertIndex) => `
+              <button
+                type="button"
+                onclick="selectExpert(${expertIndex})"
+                aria-label="${EXPERTS[expertIndex].name}"
+                class="h-2 rounded-full transition-all cursor-pointer ${
+                  expertIndex === currIdx ? 'w-7 bg-tomato-light' : 'w-2 bg-gray-300 hover:bg-gray-400'
+                }"
+              ></button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 5. 인터랙션 및 화면 상태 업데이트 로직
+    // =========================================================
+    function renderAll() {
+      const currentExpert = EXPERTS[state.selectedIndex];
+
+      // 1) 양쪽 페이지의 캐러셀 동기화 렌더링
+      const carouselHTML = buildCarouselHTML();
+      document.getElementById('signup-carousel-container').innerHTML = carouselHTML;
+      document.getElementById('mypage-carousel-container').innerHTML = carouselHTML;
+
+      // 2) 신청하기 CTA 버튼 문구 동적 업데이트
+      const btnText = `${currentExpert.name} 7일 무료체험 신청하기`;
+      document.getElementById('signup-apply-btn').textContent = btnText;
+      document.getElementById('mypage-apply-btn').textContent = btnText;
+
+      // 3) 신청 여부에 따른 마이페이지 및 상단 상태 배지 갱신
+      const statusBadge = document.getElementById('status-badge');
+      const mypageEmpty = document.getElementById('mypage-service-empty');
+      const mypageActive = document.getElementById('mypage-service-active');
+      const mypageEventSection = document.getElementById('mypage-event-section');
+      const mypageServiceTag = document.getElementById('mypage-service-tag');
+
+      if (state.isApplied && state.appliedExpert) {
+        statusBadge.textContent = `신청 완료: ${state.appliedExpert.name}`;
+        statusBadge.className = 'font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded';
+
+        // 마이페이지: 이용중 서비스 표시 & 이벤트 배너 자동 비노출
+        mypageEmpty.classList.add('hidden');
+        mypageActive.classList.remove('hidden');
+        mypageServiceTag.classList.remove('hidden');
+        mypageEventSection.classList.add('hidden');
+
+        document.getElementById('mypage-applied-expert').textContent =
+          `신규 회원 특별이벤트 (${state.appliedExpert.name.replace(' ', '')})`;
+        document.getElementById('mypage-applied-period').textContent = state.periodText;
+      } else {
+        statusBadge.textContent = '미신청 상태 (가입 후 7일 이내)';
+        statusBadge.className = 'font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded';
+
+        // 마이페이지: 이용중 서비스 없음 & 이벤트 배너 노출
+        mypageEmpty.classList.remove('hidden');
+        mypageActive.classList.add('hidden');
+        mypageServiceTag.classList.add('hidden');
+        mypageEventSection.classList.remove('hidden');
+      }
+    }
+
+    function changeExpert(delta) {
+      const total = EXPERTS.length;
+      state.selectedIndex = (state.selectedIndex + delta + total) % total;
+      renderAll();
+    }
+
+    function selectExpert(index) {
+      state.selectedIndex = index;
+      renderAll();
+    }
+
+    function switchPage(pageName) {
+      state.currentPage = pageName;
+      const signupEl = document.getElementById('page-signup');
+      const mypageEl = document.getElementById('page-mypage');
+      const tab1 = document.getElementById('tab-page-1');
+      const tab2 = document.getElementById('tab-page-2');
+
+      if (pageName === 'signup') {
+        signupEl.classList.remove('hidden');
+        signupEl.classList.add('flex');
+        mypageEl.classList.add('hidden');
+        mypageEl.classList.remove('flex');
+
+        tab1.className = 'py-2 px-2 rounded-md text-xs font-bold transition text-center cursor-pointer bg-white text-tomato shadow-sm';
+        tab2.className = 'py-2 px-2 rounded-md text-xs font-bold transition text-center cursor-pointer text-gray-600 hover:text-gray-900';
+      } else {
+        mypageEl.classList.remove('hidden');
+        mypageEl.classList.add('flex');
+        signupEl.classList.add('hidden');
+        signupEl.classList.remove('flex');
+
+        tab2.className = 'py-2 px-2 rounded-md text-xs font-bold transition text-center cursor-pointer bg-white text-tomato shadow-sm';
+        tab1.className = 'py-2 px-2 rounded-md text-xs font-bold transition text-center cursor-pointer text-gray-600 hover:text-gray-900';
+      }
+    }
+
+    function handleSignupFinish() {
+      switchPage('mypage');
+      showToast('회원가입 완료: 마이페이지로 이동했습니다.');
+    }
+
+    // 평가보고서 제출용 단독 실행 URL(Data URL) 복사 기능
+    function copyShareableUrl() {
+      try {
+        const cloneDoc = document.documentElement.cloneNode(true);
+        // 동적으로 렌더링된 컨테이너 초기화 후 원본 HTML 추출
+        const fullHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+        const encoded = encodeURIComponent(fullHtml);
+        const dataUrl = 'data:text/html;charset=utf-8,' + encoded;
+
+        const tempInput = document.createElement('textarea');
+        tempInput.value = dataUrl;
+        tempInput.style.position = 'fixed';
+        tempInput.style.left = '-9999px';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        showToast('실행 가능한 프로토타입 URL이 복사되었습니다!');
+      } catch (e) {
+        showToast('URL 복사 중 오류가 발생했습니다.');
+      }
+    }
+
+    // 1단계 확인 모달 열기
+    function openConfirmModal() {
+      const expert = EXPERTS[state.selectedIndex];
+      document.getElementById('confirm-expert-name').textContent = expert.name;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    // 1단계 확인 모달 닫기 ('전문가 다시 선택')
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+    }
+
+    // 2단계 신청 확정 ('해당 전문가로 신청') -> 완료 모달 노출
+    function completeApplication() {
+      const expert = EXPERTS[state.selectedIndex];
+      state.isApplied = true;
+      state.appliedExpert = expert;
+      state.periodText = getFormattedTrialPeriod();
+
+      closeConfirmModal();
+
+      document.getElementById('complete-expert-name').textContent = expert.name;
+      document.getElementById('complete-period-text').textContent = `이용기간 : ${state.periodText}`;
+      document.getElementById('modal-complete').classList.remove('hidden');
+
+      renderAll();
+    }
+
+    // 완료 모달 '확인' 클릭 -> 팝업 닫고 마이페이지(신청 완료 반영 화면)로 전환
+    function confirmAndCloseCompleteModal() {
+      document.getElementById('modal-complete').classList.add('hidden');
+      switchPage('mypage');
+    }
+
+    // 토스트 알림
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast-box');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // 전체 프로토타입 초기화 (Reset)
+    function resetPrototype() {
+      state.selectedIndex = 0;
+      state.isApplied = false;
+      state.appliedExpert = null;
+      state.periodText = '';
+      closeConfirmModal();
+      document.getElementById('modal-complete').classList.add('hidden');
+      renderAll();
+      switchPage('signup');
+      showToast('프로토타입 상태가 초기화되었습니다.');
+    }
+
+    // 초기 포트레이트 이미지 생성 및 렌더링 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      EXPERTS.forEach((exp) => {
+        exp.photoUrl = generatePhotorealisticPortrait(exp.key);
+      });
+      renderAll();
+    });
+  </script>
+</body>
+</html>
